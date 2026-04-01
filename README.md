@@ -96,3 +96,6 @@ npm run dist
 ## 📄 License
 
 This project is licensed under the **ISC License**.
+git remote add origin https://github.com/ZeroBugZone417/restromate-pos.git
+git branch -M main
+git push -u origin main
