@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: restromate-pos
+    env: node
+    buildCommand: npm install
+    startCommand: node render-start.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true

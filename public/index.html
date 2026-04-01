@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RestroMate POS</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- Authentication Screen -->
+    <div id="auth-container">
+        <div class="login-box glass-panel">
+            <div class="login-header">
+                <h1>RestroMate.</h1>
+                <p class="text-muted">Secure Admin Login</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" class="form-control" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="form-control" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;" class="text-muted">
+                        <input type="checkbox" id="login-is-super"> Login as System Owner
+                    </label>
+                </div>
+                <p id="login-error" class="text-danger" style="color:var(--danger); display:none; margin-bottom: 10px;"></p>
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 18px">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application UI -->
+    <div id="app-container" style="display: none;">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                RestroMate<span style="color:#fff">.</span>
+            </div>
+            <ul class="nav-links">
+                <!-- Shop Admin Nav -->
+                <li class="nav-item active shop-nav" data-target="dashboard">Dashboard</li>
+                <li class="nav-item shop-nav" data-target="pos">POS Terminal</li>
+                <li class="nav-item shop-nav" data-target="tables">Tables</li>
+                <li class="nav-item shop-nav" data-target="menu">Food Menu</li>
+                <li class="nav-item shop-nav" data-target="inventory">Inventory</li>
+                <li class="nav-item shop-nav" data-target="reports">Sales Reports</li>
+                <li class="nav-item shop-nav" data-target="settings">Settings</li>
+                
+                <!-- Super Admin Nav -->
+                <li class="nav-item super-nav" data-target="super-dashboard" style="display:none;">System Overview</li>
+                <li class="nav-item super-nav" data-target="super-shops" style="display:none;">Manage Shops</li>
+                <li class="nav-item super-nav" data-target="super-users" style="display:none;">Manage Users</li>
+
+                <li class="nav-item" data-target="developer">Developer</li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-danger" style="width:100%">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <h2 style="margin-bottom: 20px;">Overview</h2>
+                <div class="dash-grid">
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Today's Sales</div>
+                        <div class="value text-primary" id="dash-today-sales">0.00</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Monthly Sales</div>
+                        <div class="value" id="dash-month-sales">0.00</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Total Profit</div>
+                        <div class="value text-primary" id="dash-profit">0.00</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Total Orders</div>
+                        <div class="value" id="dash-total-orders">0</div>
+                    </div>
+                </div>
+
+                <h3>Low Stock Alerts</h3>
+                <div class="glass-panel" style="margin-top: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="low-stock-list">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- POS View -->
+            <section id="view-pos" class="view">
+                <div class="pos-layout">
+                    <div class="glass-panel pos-products">
+                        <div class="categories-filter" id="pos-categories">
+                            <div class="cat-pill active" data-id="all">All Items</div>
+                            <!-- Categories populated via JS -->
+                        </div>
+                        <div class="food-grid" id="pos-food-grid">
+                            <!-- Food Cards -->
+                        </div>
+                    </div>
+
+                    <div class="glass-panel cart-panel">
+                        <h2 style="margin-bottom: 20px;">Current Order</h2>
+                        <div class="form-group">
+                            <label>Select Table (Optional)</label>
+                            <select id="pos-table-select" class="form-control">
+                                <option value="">Walk-in / Takeaway</option>
+                            </select>
+                        </div>
+                        <div class="cart-items" id="cart-items-container">
+                            <!-- Cart Items -->
+                        </div>
+                        <div class="cart-summary">
+                            <div class="cart-row">
+                                <span class="text-muted">Subtotal</span>
+                                <span id="cart-subtotal">0.00</span>
+                            </div>
+                            <div class="cart-row">
+                                <span class="text-muted">Discount</span>
+                                <input type="number" id="cart-discount" class="form-control" style="width: 80px; padding: 5px; text-align: right;" value="0" min="0">
+                            </div>
+                            <div class="cart-row cart-total">
+                                <span>Total</span>
+                                <span id="cart-total">0.00</span>
+                            </div>
+                            <button id="btn-checkout" class="btn btn-primary checkout-btn" onclick="openPaymentModal()">Proceed to Payment</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tables View -->
+            <section id="view-tables" class="view">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <h2>Table Management</h2>
+                    <button class="btn btn-primary" onclick="document.getElementById('modal-add-table').style.display='flex'">+ Add Table</button>
+                </div>
+                <div class="glass-panel table-grid" id="tables-grid">
+                    <!-- Tables populated via JS -->
+                </div>
+            </section>
+
+            <!-- Food Menu View -->
+            <section id="view-menu" class="view">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <h2>Food Menu Management</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" style="background: var(--bg-surface)" onclick="document.getElementById('modal-add-category').style.display='flex'">+ Category</button>
+                        <button class="btn btn-primary" onclick="openAddFoodModal()">+ Add Food Item</button>
+                    </div>
+                </div>
+                <div class="glass-panel" style="margin-bottom: 20px;">
+                    <h3>Manage Categories</h3>
+                    <div id="category-list-admin" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                        <!-- Categories -->
+                    </div>
+                </div>
+                <div class="glass-panel">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Cost (LKR)</th>
+                                <th>Price (LKR)</th>
+                                <th>Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menu-table-body">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Inventory View -->
+            <section id="view-inventory" class="view">
+                <h2>Inventory Status</h2>
+                <p class="text-muted" style="margin-bottom:20px;">Track food item stock levels configured directly to items.</p>
+                <div class="glass-panel">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports View -->
+            <section id="view-reports" class="view">
+                <h2>Sales Reports</h2>
+                <div style="margin-top: 20px; display: flex; gap: 15px; margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="loadReports('daily')">Daily Report</button>
+                    <button class="btn" onclick="loadReports('monthly')">Monthly Report</button>
+                </div>
+                <div class="glass-panel">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bill No</th>
+                                <th>Date/Time</th>
+                                <th>Payment</th>
+                                <th>Discount</th>
+                                <th>Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reports-table-body">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="view-settings" class="view">
+                <h2>System Settings</h2>
+                <div class="settings-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div class="glass-panel">
+                        <h3>General Settings</h3>
+                        <form id="settings-form" style="margin-top: 15px;">
+                            <div class="form-group">
+                                <label>Restaurant Name</label>
+                                <input type="text" id="set-name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <input type="text" id="set-address" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="text" id="set-phone" class="form-control" required>
+                            </div>
+                            <div style="display:flex; gap:15px;">
+                                <div class="form-group" style="flex:1;">
+                                    <label>Currency Symbol</label>
+                                    <input type="text" id="set-currency" class="form-control" value="LKR" required>
+                                </div>
+                                <div class="form-group" style="flex:1;">
+                                    <label>Receipt Size</label>
+                                    <select id="set-receipt-size" class="form-control">
+                                        <option value="80mm">Thermal (80mm)</option>
+                                        <option value="A4">Standard (A4)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Bill Number Prefix</label>
+                                <input type="text" id="set-bill-prefix" class="form-control" value="RM" placeholder="e.g. RM, POS, INV" required style="text-transform: uppercase;">
+                                <small class="text-muted" style="font-size:12px;">Preview: <strong id="bill-prefix-preview" style="color:var(--primary);">RM-0001</strong></small>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="set-auto-print"> Auto Print Receipt After Payment
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%">Save General Settings</button>
+                            <p id="settings-msg" style="margin-top:10px; color:var(--success); text-align:center;"></p>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h3>Branding & Data</h3>
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label>Restaurant Logo</label>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <img id="settings-logo-preview" src="" style="width:60px; height:60px; object-fit:contain; background:#000; border-radius:8px; display:none;">
+                                <input type="file" id="set-logo" class="form-control" accept="image/*">
+                            </div>
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <button class="btn btn-primary" style="flex:1;" onclick="uploadLogo()">Upload Logo</button>
+                                <button class="btn btn-danger" style="flex:1;" onclick="clearLogo()">Clear Logo</button>
+                            </div>
+                        </div>
+                        
+                        <hr style="border:0; border-top:1px solid var(--glass-border); margin:20px 0;">
+                        
+                        <h3>Database Management</h3>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+                            <button class="btn" style="background:#3498db; color:#fff; border:none;" onclick="backupDatabase()">Backup DB</button>
+                            <label class="btn" style="background:#9b59b6; color:#fff; border:none; text-align:center; cursor:pointer;">
+                                Restore DB
+                                <input type="file" id="set-restore" style="display:none;" accept=".sqlite" onchange="restoreDatabase(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h3>Security</h3>
+                        <form id="password-form" style="margin-top: 15px;">
+                            <div class="form-group">
+                                <label>Current Admin Password</label>
+                                <input type="password" id="pass-current" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="pass-new" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="pass-confirm" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger" style="width:100%">Change Password</button>
+                            <p id="password-msg" style="margin-top:10px; text-align:center;"></p>
+                        </form>
+                    </div>
+
+                    <!-- System Management -->
+                    <div class="glass-panel">
+                        <h3>System Management</h3>
+                        <p class="text-muted" style="margin-top:10px; font-size:14px; line-height:1.5;">
+                            Use this option to permanently erase all system data including orders, menu items, categories, tables and inventory.
+                            <strong style="color:var(--danger);">This action cannot be undone.</strong>
+                        </p>
+                        <button id="btn-clear-all-data" class="btn btn-clear-data" style="width:100%; margin-top:20px;" onclick="clearAllData()">
+                            ⚠ Clear All Data
+                        </button>
+                        <p id="clear-data-msg" style="margin-top:10px; text-align:center;"></p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Super Admin Dashboard View -->
+            <section id="view-super-dashboard" class="view">
+                <h2 style="margin-bottom: 20px;">SaaS Overview</h2>
+                <div class="dash-grid">
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Total Active Shops</div>
+                        <div class="value text-primary" id="super-total-shops">0</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Registered Users</div>
+                        <div class="value" id="super-total-users">0</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">Active Subscriptions</div>
+                        <div class="value text-success" id="super-active-trials">0</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div class="text-muted">System Revenue</div>
+                        <div class="value" id="super-total-revenue">0.00</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Super Admin Shops View -->
+            <section id="view-super-shops" class="view">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <h2>Shop Management</h2>
+                    <button class="btn btn-primary" onclick="document.getElementById('modal-super-shop').style.display='flex'">+ Register Shop</button>
+                </div>
+                <div class="glass-panel" style="overflow-x:auto;">
+                    <table style="width:100%; text-align:left;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Shop Name</th>
+                                <th>Contact</th>
+                                <th>Plan</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="super-shops-table">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Super Admin Users View -->
+            <section id="view-super-users" class="view">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <h2>User & Access Control</h2>
+                    <button class="btn btn-primary" onclick="openSuperAddUserModal()">+ Create User</button>
+                </div>
+                <div class="glass-panel" style="overflow-x:auto;">
+                    <table style="width:100%; text-align:left;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Assigned Shop</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="super-users-table">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Developer Contact View -->
+            <section id="view-developer" class="view">
+                <h2>Developer Contact</h2>
+                <div style="display:flex; justify-content:center; margin-top:30px;">
+                    <div class="glass-panel dev-contact-card" style="max-width:450px; width:100%;">
+                        <div class="dev-card-body">
+                            <div class="dev-badge">
+                                <span class="dev-badge-icon">⚡</span>
+                            </div>
+                            <div class="dev-app-info">
+                                <h4 class="dev-app-name">RestroMate POS</h4>
+                                <span class="dev-version-badge">v1.0.0</span>
+                            </div>
+                            <div class="dev-divider"></div>
+                            <div class="dev-info-section">
+                                <p class="dev-label">Developed By</p>
+                                <p class="dev-value">Dineth Sudarshana</p>
+                            </div>
+                            <div class="dev-info-section">
+                                <p class="dev-label">Contact Information</p>
+                                <div class="dev-contact-row">
+                                    <span class="dev-contact-icon">✉</span>
+                                    <a href="mailto:dinethsudarshana10@gmail.com" class="dev-link">dinethsudarshana10@gmail.com</a>
+                                </div>
+                                <div class="dev-contact-row">
+                                    <span class="dev-contact-icon">📱</span>
+                                    <span class="dev-value" style="margin:0;">0769983151</span>
+                                </div>
+                                <div class="dev-contact-row">
+                                    <span class="dev-contact-icon">🔗</span>
+                                    <a href="https://github.com/ZeroBugZone417" target="_blank" class="dev-link">github.com/ZeroBugZone417</a>
+                                </div>
+                            </div>
+                            <div class="dev-info-section">
+                                <p class="dev-label">System Type</p>
+                                <p class="dev-value">Offline Desktop Restaurant POS Software</p>
+                            </div>
+                            <div class="dev-divider"></div>
+                            <p class="dev-copyright">Copyright © 2026 Dineth Sudarshana</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Super Admin Modals -->
+    <div id="modal-super-shop" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Register New Shop</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-super-shop').style.display='none'">&times;</button>
+            </div>
+            <form id="form-super-shop">
+                <div class="form-group">
+                    <label>Shop Name</label>
+                    <input type="text" id="super-shop-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Email</label>
+                    <input type="email" id="super-shop-email" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="super-shop-phone" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Subscription Plan</label>
+                    <select id="super-shop-plan" class="form-control" required>
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+                
+                <hr style="border:0; border-top:1px solid var(--glass-border); margin:20px 0;">
+                <h4 style="margin-bottom:10px;">Default Shop Admin</h4>
+                
+                <div class="form-group">
+                    <label>Admin Username</label>
+                    <input type="text" id="super-shop-admin-user" class="form-control" required placeholder="e.g. shopadmin">
+                </div>
+                <div class="form-group">
+                    <label>Admin Password</label>
+                    <input type="password" id="super-shop-admin-pass" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 15px;">Create Shop & Provision DB</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="modal-super-reset-pass" class="modal-overlay" style="display:none;">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>Reset User Password</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-super-reset-pass').style.display='none'">&times;</button>
+            </div>
+            <form id="form-super-reset-pass">
+                <p>Resetting password for: <strong id="reset-pass-username"></strong></p>
+                <input type="hidden" id="reset-pass-userid">
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>New Password</label>
+                    <input type="password" id="reset-pass-input" class="form-control" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-danger" style="width:100%">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Shop Plan Modal -->
+    <div id="modal-super-edit-plan" class="modal-overlay" style="display:none;">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>Upgrade / Edit Plan</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-super-edit-plan').style.display='none'">&times;</button>
+            </div>
+            <form id="form-super-edit-plan">
+                <p>Editing plan for: <strong id="edit-plan-shopname"></strong></p>
+                <input type="hidden" id="edit-plan-shopid">
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Select New Plan</label>
+                    <select id="edit-plan-select" class="form-control" required>
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Duration (Days)</label>
+                    <input type="number" id="edit-plan-days" class="form-control" required value="30" min="1">
+                    <small class="text-muted">How many days until expiry?</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width:100%">Apply Subscription Update</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-super-user" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create New User</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-super-user').style.display='none'">&times;</button>
+            </div>
+            <form id="form-super-user">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="super-user-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="super-user-pass" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="super-user-role" class="form-control" required>
+                        <option value="admin">Shop Admin</option>
+                        <option value="cashier">Cashier</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assign to Shop</label>
+                    <select id="super-user-shop" class="form-control" required>
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Create User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Table Modal -->
+    <div id="modal-add-table" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Table</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-add-table').style.display='none'">&times;</button>
+            </div>
+            <form id="form-add-table">
+                <div class="form-group">
+                    <label>Table Name/No</label>
+                    <input type="text" id="table-name" class="form-control" required placeholder="e.g. Table 1">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Save Table</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="modal-add-category" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add Category</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-add-category').style.display='none'">&times;</button>
+            </div>
+            <form id="form-add-category">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" id="cat-name" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Save Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Food Item Modal -->
+    <div id="modal-add-food" class="modal-overlay" style="display:none;">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Add Food Item</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-add-food').style.display='none'">&times;</button>
+            </div>
+            <form id="form-add-food">
+                <div class="form-group">
+                    <label>Food Name</label>
+                    <input type="text" id="food-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="food-category" class="form-control" required></select>
+                </div>
+                <div style="display:flex; gap:15px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>Cost Price</label>
+                        <input type="number" id="food-cost" step="0.01" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Selling Price</label>
+                        <input type="number" id="food-price" step="0.01" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Initial Stock</label>
+                    <input type="number" id="food-stock" class="form-control" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Image</label>
+                    <input type="file" id="food-image" class="form-control" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Save Food Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment & Checkout Modal -->
+    <div id="modal-payment" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Checkout Order</h3>
+                <button class="close-modal" onclick="document.getElementById('modal-payment').style.display='none'">&times;</button>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h1 id="pay-total-display" class="text-primary">0.00</h1>
+            </div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="pay-method" class="form-control">
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                </select>
+            </div>
+            <div class="form-group" id="cash-tendered-group">
+                <label for="pay-tendered">Amount Tendered</label>
+                <input type="number" id="pay-tendered" class="form-control" step="0.01" style="font-size:18px;" placeholder="0.00" autofocus>
+            </div>
+            <div class="form-group" id="cash-change-group" style="display:none;">
+                <label>Change Due</label>
+                <h2 id="pay-change" style="color:var(--success);">0.00</h2>
+            </div>
+            <button id="btn-confirm-payment" class="btn btn-primary" style="width:100%; font-size:18px; margin-top: 10px;">Confirm & Print Bill</button>
+            <button id="btn-save-image" class="btn btn-success" style="width:100%; font-size:18px; margin-top: 15px; display: none;">Download Bill as JPG</button>
+            <button id="btn-print-bill" class="btn" style="width:100%; font-size:18px; margin-top: 10px; display: none; background:#3498db; color:#fff; border:none;">🖨 Print Bill</button>
+        </div>
+    </div>
+
+    <!-- Hidden Print Area (Invoice) -->
+    <div id="print-area" style="display:none;" class="receipt-container">
+        <div class="receipt-header">
+            <img id="print-logo" src="" class="receipt-logo" alt="Logo">
+            <h2 id="print-restro-name" class="receipt-title">RestroMate POS</h2>
+            <p id="print-restro-address" class="receipt-subtitle"></p>
+            <p id="print-restro-phone" class="receipt-subtitle"></p>
+        </div>
+        
+        <div class="receipt-meta">
+            <div><span>Date:</span> <span id="print-date"></span></div>
+            <div><span>Order ID:</span> <span>#<span id="print-order-id"></span></span></div>
+            <div><span>Payment:</span> <span id="print-pay-method"></span></div>
+        </div>
+        
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th class="col-qty">Qty</th>
+                    <th class="col-item">Item</th>
+                    <th class="col-amt">Amt</th>
+                </tr>
+            </thead>
+            <tbody id="print-items">
+                <!-- Injected via JS -->
+            </tbody>
+        </table>
+        
+        <div class="receipt-summary">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="print-subtotal"></span>
+            </div>
+            <div class="summary-row">
+                <span>Discount</span>
+                <span id="print-discount"></span>
+            </div>
+            <div class="summary-row total-row">
+                <span>Total</span>
+                <span id="print-total"></span>
+            </div>
+        </div>
+        
+        <div class="receipt-footer">
+            Thank you for your visit!<br>Generated by RestroMate.<br>
+            <svg id="receipt-barcode" style="margin-top:10px; max-width:100%; height:40px;"></svg>
+        </div>
+    </div>
+
+    <!-- Main Logic -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary: #ff7a00;
+    --primary-hover: #e06b00;
+    --bg-base: #121212;
+    --bg-surface: #1e1e1e;
+    --text-main: #f5f5f5;
+    --text-muted: #a0a0a0;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--glass-border);
+    border-radius: 10px;
+}
+
+/* Glassmorphism Card */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+/* Typography */
+h1, h2, h3, h4 { font-weight: 600; }
+.text-primary { color: var(--primary); }
+.text-muted { color: var(--text-muted); }
+
+/* Buttons */
+.btn {
+    background: var(--glass-bg);
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.1); }
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+}
+.btn-primary:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+}
+.btn-danger {
+    background: var(--danger);
+    color: white;
+    border: none;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+}
+.form-control, select {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 12px 16px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+    user-select: text !important;
+    pointer-events: auto !important;
+    cursor: text;
+}
+.form-control:focus, select:focus {
+    border-color: var(--primary);
+    background: rgba(0, 0, 0, 0.4);
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 12px;
+    border-bottom: 1px solid var(--glass-border);
+}
+td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+}
+
+/* Layout: Sidebar Container */
+#app-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+.sidebar {
+    width: 260px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+}
+.sidebar-header {
+    padding: 24px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 1px solid var(--glass-border);
+    text-align: center;
+}
+.nav-links {
+    flex-grow: 1;
+    list-style: none;
+    padding: 20px 0;
+}
+.nav-item {
+    padding: 16px 24px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.nav-item:hover, .nav-item.active {
+    background: rgba(255, 122, 0, 0.1);
+    color: var(--primary);
+    border-right: 3px solid var(--primary);
+}
+.sidebar-footer {
+    padding: 24px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.main-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 30px;
+    background: var(--bg-base);
+}
+
+/* View System */
+.view { display: none; }
+.view.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Dashboard Grid */
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    margin-bottom: 30px;
+}
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.stat-card .value {
+    font-size: 32px;
+    font-weight: 700;
+    margin-top: 10px;
+    color: #fff;
+}
+
+/* POS Screen */
+.pos-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    height: calc(100vh - 100px);
+}
+.pos-products {
+    overflow-y: auto;
+    padding-right: 10px;
+}
+.categories-filter {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+.cat-pill {
+    padding: 8px 16px;
+    background: var(--glass-bg);
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    border: 1px solid var(--glass-border);
+}
+.cat-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+.food-card {
+    background: var(--bg-surface);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid var(--glass-border);
+    transition: 0.2s;
+    text-align: center;
+}
+.food-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+.food-img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    background: #000;
+}
+.food-info { padding: 12px; }
+.food-price { color: var(--primary); font-weight: 600; margin-top: 5px; }
+
+/* POS Cart */
+.cart-panel {
+    display: flex;
+    flex-direction: column;
+}
+.cart-items {
+    flex-grow: 1;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid var(--glass-border);
+}
+.cart-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cart-controls button {
+    background: var(--glass-bg);
+    border: none;
+    color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.cart-summary {
+    border-top: 1px solid var(--glass-border);
+    padding-top: 15px;
+}
+.cart-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+.cart-total {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    border-top: 1px dashed var(--glass-border);
+    padding-top: 10px;
+    margin-top: 10px;
+}
+.checkout-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 500px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.close-modal {
+    background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer;
+}
+
+/* Authentication Screen */
+#auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: url('https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?q=80&w=2070&auto=format&fit=crop') center/cover;
+}
+.login-box {
+    width: 400px;
+    background: rgba(18, 18, 18, 0.85);
+}
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.login-header h1 { color: var(--primary); font-size: 32px; }
+
+/* Table View */
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 20px;
+}
+.table-card {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid var(--glass-border);
+    cursor: pointer;
+    transition: 0.3s;
+}
+.table-card.available { border-color: var(--success); }
+.table-card.occupied { border-color: var(--danger); }
+.table-card.reserved { border-color: #f1c40f; }
+.table-card:hover { transform: scale(1.05); }
+
+/* Save as Image Button */
+.btn-success {
+    background: var(--success);
+    color: #000;
+    border: none;
+    font-weight: 600;
+}
+.btn-success:hover {
+    background: #26af5a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46, 213, 115, 0.3);
+}
+
+/* Clear All Data Button */
+.btn-clear-data {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+}
+.btn-clear-data:hover {
+    background: linear-gradient(135deg, #ff6b6b, #e74c3c);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.45);
+}
+.btn-clear-data:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+}
+
+/* Developer Contact Card */
+.dev-contact-card {
+    overflow: hidden;
+}
+.dev-card-body {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.dev-badge {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--primary), #e06b00);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(255, 122, 0, 0.35);
+}
+.dev-badge-icon {
+    font-size: 28px;
+}
+.dev-app-info {
+    text-align: center;
+    margin-bottom: 5px;
+}
+.dev-app-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+.dev-version-badge {
+    display: inline-block;
+    background: rgba(255, 122, 0, 0.15);
+    color: var(--primary);
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid rgba(255, 122, 0, 0.3);
+}
+.dev-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--glass-border);
+    margin: 15px 0;
+}
+.dev-info-section {
+    width: 100%;
+    margin-bottom: 12px;
+}
+.dev-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+}
+.dev-value {
+    font-size: 15px;
+    color: var(--text-main);
+    font-weight: 500;
+    margin: 0;
+}
+.dev-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+}
+.dev-contact-icon {
+    font-size: 16px;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+.dev-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+.dev-link:hover {
+    color: #ffaa4d;
+    text-decoration: underline;
+}
+.dev-copyright {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    margin: 0;
+}
+
+/* --- Custom Receipt Styling --- */
+.receipt-container {
+    background: #fff;
+    color: #000;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    max-width: 100%;
+}
+.receipt-header {
+    text-align: center;
+    border-bottom: 1px dashed #000;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+.receipt-logo {
+    max-width: 60px;
+    max-height: 60px;
+    margin-bottom: 5px;
+    display: none;
+}
+.receipt-title {
+    margin: 0 0 5px 0;
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.receipt-subtitle {
+    margin: 2px 0;
+    font-size: 12px;
+}
+.receipt-meta {
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+.receipt-meta div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+.receipt-table {
+    width: 100%;
+    margin-bottom: 15px;
+    border-bottom: 1px dashed #000;
+    border-collapse: collapse;
+}
+.receipt-table th {
+    text-align: left;
+    border-bottom: 1px solid #000;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #000;
+}
+.receipt-table td {
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px dashed #eee;
+    color: #000;
+}
+.receipt-table .col-qty { width: 15%; }
+.receipt-table .col-item { width: 55%; }
+.receipt-table .col-amt { width: 30%; text-align: right; }
+.receipt-table td:last-child, .receipt-table th:last-child {
+    text-align: right;
+}
+.receipt-summary {
+    border-bottom: 1px dashed #000;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+.total-row {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 5px;
+    padding-top: 5px;
+}
+.receipt-footer {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+/* Capture State for html2canvas */
+#print-area.capturing {
+    display: block !important;
+    position: relative !important;
+    width: 380px !important;
+    padding: 20px !important;
+    background: white !important;
+    color: black !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+/* Printing strictly specific elements */
+@media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area {
+        position: absolute;
+        left: 0; top: 0;
+        padding: 5mm;
+        color: black !important;
+        background: white !important;
+        font-family: inherit;
+    }
+    #print-area.receipt-80mm { width: 80mm; font-family: 'Courier New', Courier, monospace; }
+    #print-area.receipt-A4 { width: 100%; max-width: 210mm; margin: 0 auto; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    #print-area.receipt-A4 .receipt-title { font-size: 26px; }
+    #print-area.receipt-A4 .receipt-table td, #print-area.receipt-A4 .receipt-table th { font-size: 16px; }
+    .text-muted, .text-primary { color: black !important; }
+}
